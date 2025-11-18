@@ -1,0 +1,21 @@
+{
+  "thirukkural": {
+    "metadata": {
+      "title": "திருக்குறள்",
+      "tamil_title": "திருக்குறள்",
+      "english_title": "Thirukkural",
+      "author": "திருவள்ளுவர்",
+      "period": "கி.மு. 31 - கி.பி. 5",
+      "total_verses": 1330,
+      "category": "நீதி நூல் (Ethics)",
+      "sections": [
+        "அறத்துப்பால்",
+        "பொருட்பால்",
+        "காமத்துப்பால்"
+      ],
+      "chapters": 133,
+      "description": "Tamil's greatest ethical literature with universal moral teachings"
+    },
+    "verses": {}
+  }
+}

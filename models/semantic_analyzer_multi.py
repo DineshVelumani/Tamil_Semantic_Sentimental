@@ -129,10 +129,26 @@ class MultiLiteratureSemanticAnalyzer:
         # Thirukkural verses are typically longer and more poetic
         is_short_query = query_word_count <= 3
         
+        # 🆕 STRUCTURAL PRE-CHECK: Check if query looks like verse structure
+        # Before applying strict sentence mode, check if it has verse characteristics
+        query_lines = normalized_query.count('\n') + 1
+        
+        # Thirukkural structure: 2 lines, 6-10 words
+        looks_like_thirukkural = (query_lines == 2 and 6 <= query_word_count <= 10)
+        
+        # Kamba structure: longer verses, multiple lines
+        kamba_characters = ['இராமன்', 'சீதை', 'லட்சுமணன்', 'இராவணன்', 'அனுமன்', 'தசரதன்']
+        has_kamba_character = any(char in normalized_query for char in kamba_characters)
+        looks_like_kamba = (query_word_count > 10 or query_lines > 2 or has_kamba_character)
+        
+        # If query looks like a verse, DON'T apply strict sentence mode
+        looks_like_verse = looks_like_thirukkural or looks_like_kamba
+        
         # If it's a modern sentence structure (verb + subject/object)
         # OR a short random query (1-3 words)
         # COMPLETELY REJECT unless it's a near-perfect match (actual verse)
-        if (is_modern_sentence and query_word_count >= 2) or is_short_query:
+        # BUT: If it looks like a verse structure, allow normal matching
+        if not looks_like_verse and ((is_modern_sentence and query_word_count >= 2) or is_short_query):
             # This is a complete modern Tamil sentence or random words, not a verse
             # Only allow if it's 98%+ match (meaning it's actually a verse from database)
             strict_sentence_mode = True
@@ -173,11 +189,50 @@ class MultiLiteratureSemanticAnalyzer:
             book_name = book_db.get('metadata', {}).get('title', default_title)
             
             # 🆕 BOOK-SPECIFIC DETECTION: Check for Kamba Ramayanam character names
-            kamba_characters = ['இராமன்', 'சீதை', 'லட்சுமணன்', 'இராவணன்', 'அனுமன்', 'தசரதன்']
+            kamba_characters = ['இராமன்', 'சீதை', 'லட்சுமணன்', 'இராவணன்', 'அனுமன்', 'தசரதன்', 
+                              'அனுமன்', 'பரதன்', 'சுக்ரீவன்', 'விபீஷணன்', 'கைகேயி', 'வாலி',
+                              'கும்பகர்ணன்', 'இந்திரஜித்', 'ஜடாயு', 'மாரீசன்']
             has_kamba_character = any(char in normalized_query for char in kamba_characters)
             
-            # If query contains Kamba character names, boost Kamba scores
-            kamba_boost = 1.15 if (book_key == 'kamba_ramayanam' and has_kamba_character) else 1.0
+            # Thirukkural structure detection: 2 lines with approximately 8 words
+            # Count lines and words in the query
+            query_lines = normalized_query.count('\n') + 1
+            query_words_list = normalized_query.split()
+            query_word_count = len(query_words_list)
+            
+            # Thirukkural characteristics:
+            # - Exactly 2 lines (one \n)
+            # - 6-10 words total (usually 8)
+            # - Each line has 3-5 words
+            is_thirukkural_structure = (
+                query_lines == 2 and 
+                6 <= query_word_count <= 10
+            )
+            
+            # Kamba characteristics:
+            # - Variable lines (can be 1-4 lines)
+            # - Longer verses (usually more than 10 words)
+            # - Contains character names
+            is_kamba_structure = (
+                has_kamba_character or 
+                query_word_count > 10 or
+                query_lines > 2
+            )
+            
+            # Apply book-specific boost/penalty based on structure match
+            # Use stronger boosts and adjust thresholds based on structure
+            if book_key == 'thirukkural' and is_thirukkural_structure:
+                kamba_boost = 1.35  # Strong boost for Thirukkural structure match
+                threshold = min(threshold, 40)  # Lower threshold for Thirukkural structure
+            elif book_key == 'kamba_ramayanam' and is_kamba_structure:
+                kamba_boost = 1.30  # Strong boost for Kamba structure/character match
+                threshold = min(threshold, 42)  # Lower threshold for Kamba structure
+            elif book_key == 'thirukkural' and is_kamba_structure:
+                kamba_boost = 0.75  # Stronger penalty for mismatch
+            elif book_key == 'kamba_ramayanam' and is_thirukkural_structure:
+                kamba_boost = 0.75  # Stronger penalty for mismatch
+            else:
+                kamba_boost = 1.0  # Neutral
             
             for verse_data in verses_to_search:
                 verse_num = str(verse_data.get('verse_number', ''))
@@ -326,6 +381,11 @@ class MultiLiteratureSemanticAnalyzer:
                     best_match['verse_number'] = verse_num
                     best_match['book_key'] = book_key
                     best_match['book'] = book_name
+                    best_match['boost_applied'] = kamba_boost  # Track which boost was used
+        
+        # 🆕 CONTINUE SEARCHING ALL BOOKS: Don't return early - search all books
+        # and return the match with the HIGHEST boosted score
+        # This ensures Kamba verses with character names aren't misidentified as Thirukkural
         
         # 🆕 FINAL SENTENCE CHECK: Even if we found a match, reject if it's clearly a modern sentence
         # and the match score is not extremely high (< 95%)

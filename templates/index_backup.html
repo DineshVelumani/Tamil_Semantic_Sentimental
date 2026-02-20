@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tamil Literature Semantic Analyzer (Backup)</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="landing-body">
+    <div class="landing-container">
+        <header class="landing-header">
+            <p class="eyebrow">Tamil Literature</p>
+            <h1>Semantic Analyzer</h1>
+            <p class="lede">Choose your text collection to start exploring meanings, summaries, and sentiment fully offline.</p>
+        </header>
+        <main class="landing-grid">
+            <a class="landing-card" href="{{ url_for('thirukkural_page') }}">
+                <div class="card-accent">திருக்குறள்</div>
+                <h2>Thirukkural</h2>
+                <p>Analyze 1,330 couplets with themes, morals, and sentiment.</p>
+                <span class="cta">Open →</span>
+            </a>
+            <a class="landing-card" href="{{ url_for('thiruvasagam_page') }}">
+                <div class="card-accent">திருவாசகம்</div>
+                <h2>Thiruvasagam</h2>
+                <p>Search verses, meanings, and sentiment across the collection.</p>
+                <span class="cta">Open →</span>
+            </a>
+        </main>
+        <footer class="landing-footer">
+            <span>100% offline • Built for Tamil language preservation</span>
+        </footer>
+    </div>
+</body>
+</html>

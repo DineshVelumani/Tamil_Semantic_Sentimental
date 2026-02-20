@@ -6,7 +6,46 @@ Extracts meaning and literary context from Tamil text.
 import json
 import os
 from typing import Dict, Optional, List
-from fuzzywuzzy import fuzz
+try:
+    # Prefer fuzzywuzzy if available (project's requirements include it)
+    from fuzzywuzzy import fuzz  # type: ignore
+except Exception:
+    try:
+        # Prefer rapidfuzz if installed (faster modern alternative)
+        from rapidfuzz import fuzz  # type: ignore
+    except Exception:
+        # Minimal fallback using difflib when neither package is present.
+        # This provides a best-effort similarity score in 0-100 range.
+        import difflib
+
+        class _FallbackFuzz:
+            @staticmethod
+            def _ratio(a: str, b: str) -> int:
+                if not a or not b:
+                    return 0
+                return int(difflib.SequenceMatcher(None, a, b).ratio() * 100)
+
+            @staticmethod
+            def partial_ratio(a: str, b: str) -> int:
+                # approximate partial_ratio by checking best substring match
+                if not a or not b:
+                    return 0
+                # ensure shorter is a
+                if len(a) > len(b):
+                    a, b = b, a
+                best = 0
+                la = len(a)
+                # slide a window over the longer string b and compute ratio
+                for i in range(0, len(b) - la + 1):
+                    sub = b[i:i+la]
+                    score = int(difflib.SequenceMatcher(None, a, sub).ratio() * 100)
+                    if score > best:
+                        best = score
+                        if best == 100:
+                            break
+                return best
+
+        fuzz = _FallbackFuzz()
 from .text_processor import TamilTextProcessor
 
 class SemanticAnalyzer:

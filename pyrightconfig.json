@@ -1,0 +1,28 @@
+{
+  "exclude": [
+    "**/__pycache__",
+    "**/node_modules",
+    "**/extract_*.py",
+    "**/test_*.py",
+    "**/build_*.py",
+    "**/create_*.py",
+    "**/download_*.py",
+    "**/fetch_*.py",
+    "**/scrape_*.py",
+    "**/search_*.py",
+    "models/custom_model_integration.py",
+    "models/muril_vector_analyzer.py",
+    "models/semantic_analyzer_multi.py",
+    "models/sentiment_analyzer.py",
+    "models/sentiment_analyzer_lite.py"
+  ],
+  "ignore": [
+    "**/__pycache__",
+    "database/embeddings_cache"
+  ],
+  "reportMissingImports": "warning",
+  "reportOptionalMemberAccess": "none",
+  "reportOptionalCall": "none",
+  "reportAttributeAccessIssue": "none",
+  "reportUnsupportedDunderAll": "none"
+}

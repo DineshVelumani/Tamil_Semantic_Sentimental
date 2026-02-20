@@ -34,6 +34,111 @@ body {
     padding: 20px;
 }
 
+/* Landing */
+.landing-body {
+    background: radial-gradient(circle at 20% 20%, rgba(255,107,53,0.12), transparent 28%),
+                radial-gradient(circle at 80% 0%, rgba(25, 118, 210, 0.18), transparent 34%),
+                linear-gradient(135deg, #0f172a 0%, #111827 45%, #0b1020 100%);
+    color: #f8fafc;
+    padding: 60px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.landing-container {
+    max-width: 960px;
+    width: 100%;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 36px;
+    text-align: center;
+}
+
+.landing-header h1 {
+    font-size: 3.2rem;
+    margin: 12px 0;
+}
+
+.landing-header .lede {
+    color: #cbd5e1;
+    font-size: 1.1rem;
+    max-width: 680px;
+    margin: 0 auto;
+}
+
+.landing-header .eyebrow {
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    font-size: 0.8rem;
+    color: #94a3b8;
+}
+
+.landing-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 24px;
+    justify-items: center;
+}
+
+.landing-card {
+    width: 100%;
+    min-height: 260px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+    padding: 32px;
+    color: #f8fafc;
+    text-decoration: none;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.landing-card:hover {
+    transform: translateY(-6px);
+    border-color: rgba(255, 255, 255, 0.25);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+}
+
+.landing-card h2 {
+    font-size: 1.9rem;
+    margin: 12px 0;
+}
+
+.landing-card p {
+    color: #cbd5e1;
+    margin-bottom: 18px;
+}
+
+.card-accent {
+    display: inline-block;
+    padding: 10px 16px;
+    background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%);
+    color: #0f172a;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 1rem;
+}
+
+.landing-card:nth-child(2) .card-accent {
+    background: linear-gradient(135deg, #1fb7ff 0%, #0ea5e9 100%);
+}
+
+.cta {
+    font-weight: 700;
+    color: #f7931e;
+}
+
+.landing-card:nth-child(2) .cta {
+    color: #38bdf8;
+}
+
+.landing-footer {
+    color: #94a3b8;
+    font-size: 0.95rem;
+}
+
 /* Container */
 .container {
     max-width: 1200px;

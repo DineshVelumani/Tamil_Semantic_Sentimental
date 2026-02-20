@@ -1,10 +1,23 @@
-// Tamil Semantic & Sentiment Analyzer - Frontend Logic
+// Tamil Literature Semantic Analyzer - Frontend Logic (MURIL)
 
-// DOM Elements
+// DOM Elements - Thirukkural
 const tamilInput = document.getElementById('tamilInput');
 const analyzeBtn = document.getElementById('analyzeBtn');
 const clearBtn = document.getElementById('clearBtn');
 const charCount = document.getElementById('charCount');
+
+// DOM Elements - Thiruvasagam
+const tamilInputThiru = document.getElementById('tamilInputThiru');
+const analyzeBtnThiru = document.getElementById('analyzeBtnThiru');
+const clearBtnThiru = document.getElementById('clearBtnThiru');
+const charCountThiru = document.getElementById('charCountThiru');
+
+// DOM Elements - Book Selection
+const bookRadios = document.querySelectorAll('input[name="book"]');
+const inputThirukkural = document.getElementById('input-thirukkural');
+const inputThiruvasagam = document.getElementById('input-thiruvasagam');
+
+// DOM Elements - Results
 const resultsSection = document.getElementById('resultsSection');
 const loadingSpinner = document.getElementById('loadingSpinner');
 const resultsContent = document.getElementById('resultsContent');
@@ -18,14 +31,30 @@ const resultMeaning = document.getElementById('resultMeaning');
 const meaningText = document.getElementById('meaningText');
 const summaryText = document.getElementById('summaryText');
 const sentimentBadge = document.getElementById('sentimentBadge');
-const confidenceFill = document.getElementById('confidenceFill');
-const confidenceValue = document.getElementById('confidenceValue');
 const sourceBadge = document.getElementById('sourceBadge');
 
-// Event Listeners
-tamilInput.addEventListener('input', updateCharCount);
+// Event Listeners - Book Selection
+bookRadios.forEach(radio => {
+    radio.addEventListener('change', (e) => {
+        if (e.target.value === 'thirukkural') {
+            inputThirukkural.style.display = 'block';
+            inputThiruvasagam.style.display = 'none';
+        } else {
+            inputThirukkural.style.display = 'none';
+            inputThiruvasagam.style.display = 'block';
+        }
+    });
+});
+
+// Event Listeners - Thirukkural
+tamilInput.addEventListener('input', () => updateCharCount(tamilInput, charCount));
 analyzeBtn.addEventListener('click', analyzeText);
-clearBtn.addEventListener('click', clearAll);
+clearBtn.addEventListener('click', () => clearAll(tamilInput, charCount));
+
+// Event Listeners - Thiruvasagam
+tamilInputThiru.addEventListener('input', () => updateCharCount(tamilInputThiru, charCountThiru));
+analyzeBtnThiru.addEventListener('click', analyzeText);
+clearBtnThiru.addEventListener('click', () => clearAll(tamilInputThiru, charCountThiru));
 
 // Enable Enter key to analyze (Ctrl+Enter)
 tamilInput.addEventListener('keydown', (e) => {
@@ -34,16 +63,34 @@ tamilInput.addEventListener('keydown', (e) => {
     }
 });
 
+tamilInputThiru.addEventListener('keydown', (e) => {
+    if (e.ctrlKey && e.key === 'Enter') {
+        analyzeText();
+    }
+});
+
+// Get selected book
+function getSelectedBook() {
+    const selectedRadio = document.querySelector('input[name="book"]:checked');
+    return selectedRadio ? selectedRadio.value : 'thirukkural';
+}
+
+// Get current text input based on selected book
+function getCurrentTextInput() {
+    const book = getSelectedBook();
+    return book === 'thirukkural' ? tamilInput : tamilInputThiru;
+}
+
 // Update character count
-function updateCharCount() {
-    const count = tamilInput.value.length;
-    charCount.textContent = count;
+function updateCharCount(inputElement, countElement) {
+    const count = inputElement.value.length;
+    countElement.textContent = count;
 }
 
 // Clear all inputs and results
-function clearAll() {
-    tamilInput.value = '';
-    updateCharCount();
+function clearAll(inputElement, countElement) {
+    inputElement.value = '';
+    updateCharCount(inputElement, countElement);
     hideResults();
 }
 
@@ -81,33 +128,71 @@ function displayResults(data) {
     resultsContent.style.display = 'block';
     errorMessage.style.display = 'none';
 
-    // Header
-    resultHeader.textContent = data.header;
+    // Header - show book type and verse number
+    const bookTitle = data.book_type || 'Tamil Literature';
+    const verseNum = data.verse_number || '';
+    resultHeader.textContent = `${bookTitle} - பாடல் ${verseNum}`;
 
-    // Verse (show ONLY for authentic Thirukkural verses)
-    if (data.verse && data.source === 'thirukkural') {
+    // Verse
+    if (data.verse_text) {
         resultVerse.style.display = 'block';
-        verseText.textContent = data.verse;
+        verseText.textContent = data.verse_text;
     } else {
         resultVerse.style.display = 'none';
     }
 
-    // Meaning (show ONLY for authentic Thirukkural verses)
-    if (data.source === 'thirukkural') {
+    // Meaning
+    if (data.meaning) {
         resultMeaning.style.display = 'block';
         meaningText.innerHTML = data.meaning;
     } else {
-        // For random text, show meaning in the meaning section
-        resultMeaning.style.display = 'block';
-        meaningText.innerHTML = data.meaning || '';
+        resultMeaning.style.display = 'none';
     }
 
-    // Summary (show analysis)
-    if (data.summary) {
-        summaryText.innerHTML = data.summary;
-    } else {
-        summaryText.innerHTML = '';
+    // Summary - show chapter, section, and search quality metrics
+    let summaryHtml = '';
+    
+    // Add confidence and match quality indicators
+    if (data.confidence !== undefined) {
+        const conf = Math.round(data.confidence);
+        const matchQuality = data.match_quality || 'unknown';
+        
+        // Color code based on match quality
+        let qualityColor = '#666';
+        let qualityIcon = '🔍';
+        if (matchQuality === 'excellent') {
+            qualityColor = '#28a745';
+            qualityIcon = '✅';
+        } else if (matchQuality === 'good') {
+            qualityColor = '#17a2b8';
+            qualityIcon = '👍';
+        } else if (matchQuality === 'fair') {
+            qualityColor = '#ffc107';
+            qualityIcon = '⚠️';
+        } else if (matchQuality === 'weak') {
+            qualityColor = '#dc3545';
+            qualityIcon = '⚡';
+        }
+        
+        summaryHtml += `<div style="background: #f8f9fa; padding: 10px; border-radius: 5px; margin-bottom: 15px;">`;
+        summaryHtml += `<strong style="color: ${qualityColor};">${qualityIcon} Search Quality: ${matchQuality.toUpperCase()}</strong><br>`;
+        summaryHtml += `<strong>📊 Confidence Score:</strong> ${conf}%<br>`;
+        if (data.similarity !== undefined) {
+            summaryHtml += `<strong>🎯 Similarity:</strong> ${Math.round(data.similarity)}%`;
+        }
+        summaryHtml += `</div>`;
     }
+    
+    if (data.chapter) {
+        summaryHtml += `<strong>Chapter:</strong> ${data.chapter}<br>`;
+    }
+    if (data.section) {
+        summaryHtml += `<strong>Section:</strong> ${data.section}<br>`;
+        if (data.chapter_index !== undefined && data.chapter_index !== null) {
+            summaryHtml += `<strong>Chapter Index:</strong> ${data.chapter_index}<br>`;
+        }
+    }
+    summaryText.innerHTML = summaryHtml;
     
     // Add English meaning if available (only for Thirukkural)
     if (data.english_meaning && data.source === 'thirukkural') {
@@ -149,54 +234,27 @@ function displayResults(data) {
         summaryText.innerHTML += metaHtml;
     }
     
-    // Sentiment Analysis (for random text)
-    if (data.sentiment && data.source === 'random_text') {
-        const sent = data.sentiment;
-        let sentimentHtml = '<br><br><div style="border-top: 2px solid #4CAF50; padding-top: 10px; margin-top: 10px;">';
-        sentimentHtml += '<strong>💭 உணர்வு பகுப்பாய்வு (Sentiment Analysis):</strong><br>';
-        sentimentHtml += '• உணர்வு: ' + sent.emoji + ' ' + sent.label + '<br>';
-        if (sent.positive_words > 0) {
-            sentimentHtml += '• நேர்மறை சொற்கள்: ' + sent.positive_words + '<br>';
-        }
-        if (sent.negative_words > 0) {
-            sentimentHtml += '• எதிர்மறை சொற்கள்: ' + sent.negative_words + '<br>';
-        }
-        sentimentHtml += '</div>';
-        summaryText.innerHTML += sentimentHtml;
-    }
+    // Sentiment badge - show only sentiment type
+    const sentiment = data.sentiment || 'NEUTRAL';
+    const sentimentMap = {
+        'POSITIVE': { text: '😊 நேர்மறை (Positive)', class: 'sentiment-positive' },
+        'NEGATIVE': { text: '😞 எதிர்மறை (Negative)', class: 'sentiment-negative' },
+        'NEUTRAL': { text: '😐 நடுநிலை (Neutral)', class: 'sentiment-neutral' }
+    };
+    const sentimentInfo = sentimentMap[sentiment] || sentimentMap['NEUTRAL'];
+    sentimentBadge.textContent = sentimentInfo.text;
+    sentimentBadge.className = 'sentiment-badge ' + sentimentInfo.class;
 
-    // Old sentiment badge (keep for Thirukkural compatibility)
-    const sentiment = data.sentiment && data.sentiment.label ? data.sentiment.label : 'NEUTRAL';
-    sentimentBadge.textContent = (data.sentiment && data.sentiment.emoji ? data.sentiment.emoji : '😐') + ' ' + sentiment;
-    sentimentBadge.className = 'sentiment-badge sentiment-neutral';
-
-    // Confidence
-    const confidence = Math.round(data.sentiment_confidence * 100);
-    confidenceFill.style.width = confidence + '%';
-    confidenceValue.textContent = confidence + '%';
-
-    // Source badge - Enhanced for all Tamil literature
-    if (data.source && data.source !== 'generic' && data.source !== 'unknown') {
-        const bookTitles = {
-            'thirukkural': 'திருக்குறள்',
-            'kambaramayanam': 'கம்பராமாயணம்',
-            'silapathikaram': 'சிலப்பதிகாரம்',
-            'thevaaram': 'தேவாரம்',
-            'thiruvachakam': 'திருவாசகம்',
-            'purananuru': 'புறநானூறு',
-            'naladiyar': 'நாலடியார்',
-            'aathichudi': 'ஆத்திசூடி',
-            'konrai_venthan': 'கொன்றை வேந்தன்',
-            'thiruvilayadal_puranam': 'திருவிளையாடல் புராணம்'
-        };
-        
-        const bookTitle = bookTitles[data.source] || data.source;
-        sourceBadge.textContent = '📚 ' + bookTitle + ' Database';
-        sourceBadge.style.background = '#ff6b35';
-    } else {
-        sourceBadge.textContent = '🤖 AI Analysis';
-        sourceBadge.style.background = '#2196f3';
-    }
+    // Source badge
+    const bookTitlesMap = {
+        'thirukkural': 'திருக்குறள்',
+        'thiruvasagam': 'திருவாசகம்'
+    };
+    
+    const book = getSelectedBook();
+    const bookTitleText = bookTitlesMap[book] || book;
+    sourceBadge.textContent = '📚 ' + bookTitleText;
+    sourceBadge.style.background = '#ff6b35';
 
     // Scroll to results
     resultsSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -218,7 +276,9 @@ function getSentimentEmoji(sentiment) {
 
 // Analyze text
 async function analyzeText() {
-    const text = tamilInput.value.trim();
+    const book = getSelectedBook();
+    const currentInput = getCurrentTextInput();
+    const text = currentInput.value.trim();
 
     // Validate input
     if (!text) {
@@ -237,21 +297,24 @@ async function analyzeText() {
     showLoading();
 
     try {
-        // Call API
+        // Call API with book parameter
         const response = await fetch('/analyze', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
             },
-            body: JSON.stringify({ text: text })
+            body: JSON.stringify({ 
+                text: text,
+                book: book 
+            })
         });
 
         const result = await response.json();
 
-        if (result.error) {
-            showError(result.message);
+        if (!result.success) {
+            showError(result.message || 'Analysis failed');
         } else {
-            displayResults(result.data);
+            displayResults(result);
         }
     } catch (error) {
         console.error('Error:', error);
@@ -262,11 +325,14 @@ async function analyzeText() {
 // Load example text
 function loadExample(element) {
     const exampleText = element.querySelector('.example-text').textContent;
-    tamilInput.value = exampleText;
-    updateCharCount();
+    const currentInput = getCurrentTextInput();
+    const currentCount = getSelectedBook() === 'thirukkural' ? charCount : charCountThiru;
+    
+    currentInput.value = exampleText;
+    updateCharCount(currentInput, currentCount);
     
     // Scroll to input
-    tamilInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    currentInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
     
     // Optional: Auto-analyze after loading example
     setTimeout(() => {
@@ -298,10 +364,12 @@ async function checkHealth() {
 
 // Initialize
 document.addEventListener('DOMContentLoaded', () => {
-    console.log('🚀 Tamil Semantic & Sentiment Analyzer initialized');
+    console.log('🚀 Tamil Literature Semantic Analyzer (MURIL) initialized');
+    console.log('📚 Thirukkural & Thiruvasagam');
     console.log('💡 100% Offline Mode - No Internet Required!');
     
-    updateCharCount();
+    updateCharCount(tamilInput, charCount);
+    updateCharCount(tamilInputThiru, charCountThiru);
     checkHealth();
     
     // Focus on input
@@ -316,6 +384,8 @@ console.log('  Escape: Clear all');
 // ESC key to clear
 document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
-        clearAll();
+        const currentInput = getCurrentTextInput();
+        const currentCount = getSelectedBook() === 'thirukkural' ? charCount : charCountThiru;
+        clearAll(currentInput, currentCount);
     }
 });

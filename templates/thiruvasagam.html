@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thiruvasagam Semantic Analyzer</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>🔍 Thiruvasagam Semantic Analyzer</h1>
+            <p class="subtitle">திருவாசகம் | Offline</p>
+            <div class="status-badge">
+                <span class="status-dot"></span>
+                <span>Online</span>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <section class="input-section">
+                <h2>📝 திருவாசகம் உரையை உள்ளிடவும்</h2>
+                <textarea 
+                    id="tamilInput" 
+                    class="tamil-input" 
+                    placeholder="உங்கள் திருவாசகம் உரையை இங்கே உள்ளிடவும்...
+எடுத்துக்காட்டு: உலகத் தாரெல் லாம் வாழநின் றாய்"
+                    rows="6"
+                ></textarea>
+                <div class="button-group">
+                    <button id="analyzeBtn" class="btn btn-primary">🔍 Analyze Thiruvasagam</button>
+                    <button id="clearBtn" class="btn btn-secondary">🗑️ Clear</button>
+                </div>
+                <div class="char-count"><span id="charCount">0</span> characters</div>
+            </section>
+
+            <section class="results-section" id="resultsSection" style="display: none;">
+                <h2>📊 Analysis Results</h2>
+                <div id="loadingSpinner" class="loading-spinner" style="display: none;">
+                    <div class="spinner"></div>
+                    <p>Analyzing text...</p>
+                </div>
+                <div id="resultsContent" class="results-content">
+                    <div class="result-header" id="resultHeader"></div>
+                    <div class="result-verse" id="resultVerse" style="display: none;">
+                        <h3>📖 பாடல்:</h3>
+                        <p class="verse-text" id="verseText"></p>
+                    </div>
+                    <div class="result-meaning" id="resultMeaning">
+                        <h3>📝 பொருள்:</h3>
+                        <p class="meaning-text" id="meaningText"></p>
+                    </div>
+                    <div class="result-summary" id="resultSummary">
+                        <h3>💡 சுருக்கமாக:</h3>
+                        <p class="summary-text" id="summaryText"></p>
+                    </div>
+                    <div class="result-sentiment" id="resultSentiment">
+                        <h3>😊 பொருள் நோக்கு (Sentiment):</h3>
+                        <div class="sentiment-badge" id="sentimentBadge"></div>
+                    </div>
+                    <div class="result-info">
+                        <span class="info-badge" id="sourceBadge"></span>
+                    </div>
+                </div>
+                <div id="errorMessage" class="error-message" style="display: none;"></div>
+            </section>
+        </main>
+
+        <footer class="footer">
+            <p>Made with ❤️ for Tamil language preservation | 100% Open Source</p>
+            <p class="tech-stack">திருவாசகம் | Full collection</p>
+        </footer>
+    </div>
+    <script src="{{ url_for('static', filename='js/app_thiruvasagam.js') }}"></script>
+</body>
+</html>

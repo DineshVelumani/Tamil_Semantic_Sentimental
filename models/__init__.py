@@ -2,8 +2,9 @@
 Models package initialization
 """
 
-from .text_processor import TamilTextProcessor
-from .sentiment_analyzer import SentimentAnalyzer
+# Import all classes to avoid Pylance warnings
+from .muril_analyzer import MurilAnalyzer
 from .semantic_analyzer import SemanticAnalyzer
+from .text_processor import TamilTextProcessor
 
-__all__ = ['TamilTextProcessor', 'SentimentAnalyzer', 'SemanticAnalyzer']
+__all__ = ['MurilAnalyzer', 'SemanticAnalyzer', 'TamilTextProcessor']

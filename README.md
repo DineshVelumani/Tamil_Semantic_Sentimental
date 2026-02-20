@@ -1,197 +1,135 @@
-# Tamil Semantic Analyzer 🎯
+# Tamil Semantic & Sentiment Analyzer
 
-**Production-Ready Tamil Literature Semantic Analysis System**
+End-to-end offline analyzer for classical Tamil literature. The app matches free-form Tamil text against curated corpora (திருக்குறள் + திருவாசகம்), surfaces canonical verse metadata, and returns lightweight sentiment cues without calling any external APIs.
 
-Analyze Tamil text and automatically detect verses from classical Tamil literature (Thirukkural & Kamba Ramayanam) with structural pattern matching and sentiment analysis.
+## ✨ Features
 
-## ✨ Key Features
+- **Dual Corpus Coverage** – 1,330 திருக்குறள் verses + 810 திருவாசகம் verses (including the new பொன்னம்பலம் decade).
+- **MurIL Embedding Search** – Fine-tuned multilingual encoder with RapidFuzz fallbacks for resilient matching.
+- **Tamil-Aware Preprocessing** – `TamilTextProcessor` normalizes whitespace, enforces Tamil Unicode ranges, and feeds the matching pipeline.
+- **Confidence Safeguards** – Structural heuristics, similarity thresholds, and cross-book validation prevent false positives.
+- **Heuristic Sentiment** – Dictionary-based polarity for verse content plus quick sentiment-only responses for modern/non-corpus inputs.
+- **Offline Ready** – Ships with JSON databases, cached embeddings, and start scripts; no Hugging Face tokens or internet access required.
 
-- ✅ **1,480 Tamil Verses** - Thirukkural (1,330) + Kamba Ramayanam (150)
-- ✅ **Structural Detection** - Identifies Thirukkural (2-line, 7-word pattern) vs Kamba (10+ words, character names)
-- ✅ **100% Offline** - No external APIs or internet required
-- ✅ **Sentiment Analysis** - Positive/negative/neutral scoring
-- ✅ **Word Meanings** - Tamil word-by-word meanings for random text
-- ✅ **Multi-Book Support** - Automatic source detection with confidence scoring
-- ✅ **Fast Response** - <100ms for most queries
-- ✅ **Test Accuracy** - 100% on structural detection patterns
+## 📦 Data Sources
 
-## 📚 Included Literature
+| Book | Verses | Files |
+| --- | --- | --- |
+| திருக்குறள் | 1,330 | `database/thirukkural_db.json` (plus backups)|
+| திருவாசகம் | 810 | `database/thiruvasagam_db.json` (chapter dumps + history)|
 
-1. **திருக்குறள்** (1,330 verses) - Universal ethics by திருவள்ளுவர்
-   - 133 chapters across 3 sections (அறம், பொருள், இன்பம்)
-   - Structural detection: 2 lines, 6-10 words per line
-   
-2. **கம்ப ராமாயணம்** (150 verses) - Tamil Ramayana by கம்பர்
-   - Selected verses from various காண்டங்கள்
-   - Structural detection: >10 words or character names (இராமன், சீதை, இலக்குவன், etc.)
+Backups (`*.bak`) are retained in `database/` for provenance. Re-run `rebuild_embeddings_accurate.py` whenever verse data changes, especially after editing the latest chapters.
 
-**Total: 1,480 verses with full meanings and metadata**
+## 🚀 Getting Started
 
-## 🚀 Quick Start
+### Requirements
+- Windows (tested) / Linux / macOS
+- Python 3.10+
+- Optional GPU for faster MurIL embedding search
 
-### Local Development
+### Setup & Run
 
 ```bash
-# Install dependencies
+# 1. Create & activate virtual env (Windows)
+python -m venv .venv
+.venv\Scripts\activate
+
+# 2. Install dependencies
+pip install --upgrade pip
 pip install -r requirements.txt
 
-# Run server
-python start_server.py
-
-# Open browser
-http://localhost:5000
+# 3. Launch the server
+python app.py  # or use start_server.bat
 ```
 
-### Deploy to Vercel
+Visit <http://localhost:5000> for the UI (separate Thirukkural & Thiruvasagam pages). Use `start_app.bat` if you prefer launching via double-click.
 
-1. **Push to GitHub**:
-```bash
-git init
-git add .
-git commit -m "Initial commit - Tamil Semantic Analyzer"
-git branch -M main
-git remote add origin https://github.com/YOUR_USERNAME/tamil-semantic-analyzer.git
-git push -u origin main
+### Health Check
+```
+GET /health -> {"status": "ok", "analyzer": "muril"}
 ```
 
-2. **Deploy on Vercel**:
-   - Go to [vercel.com](https://vercel.com)
-   - Click "New Project"
-   - Import your GitHub repository
-   - Click "Deploy" (vercel.json is already configured)
+## 🔌 API Usage
 
-## 🔧 How It Works
-
-### Structural Detection Algorithm
-- **Thirukkural**: Detects 2 lines with 6-10 words per line → Boosts confidence by 1.35x
-- **Kamba Ramayanam**: Detects >10 words OR character names (இராமன், சீதை, etc.) → Boosts confidence by 1.30x
-
-### Matching Process
-1. Tokenize input text
-2. Apply fuzzy matching (RapidFuzz token_set_ratio)
-3. Detect structural patterns (line count, word count, character names)
-4. Apply book-specific confidence boosts
-5. Return best match if confidence > threshold (48-50%)
-
-### Random Text Handling
-- If no verse matches (confidence < 50%), displays word-by-word Tamil meanings
-- Prevents false positives for modern Tamil text
-
-## 📦 Project Structure
-
-```
-tamil-semantic/
-├── app.py                      # Flask web application
-├── models/
-│   ├── sentiment_analyzer.py  # IndicBERT sentiment model
-│   ├── semantic_analyzer.py   # Semantic analysis with database
-│   └── text_processor.py      # Tamil text preprocessing
-├── database/
-│   └── thirukkural_db.json    # Complete திருக்குறள் database
-├── templates/
-│   └── index.html             # Web interface
-├── static/
-│   ├── css/
-│   │   └── style.css          # Styling
-│   └── js/
-│       └── app.js             # Frontend logic
-├── setup_models.py            # Model download script
-└── requirements.txt           # Dependencies
-```
-
-```
-├── app.py                          # Flask application
-├── start_server.py                 # Server launcher
-├── requirements.txt                # Python dependencies
-├── vercel.json                     # Vercel configuration
-├── database/
-│   ├── tamil_literature_db.json    # Thirukkural verses
-│   └── kamba_ramayanam_db.json     # Kamba Ramayanam verses
-├── models/
-│   ├── semantic_analyzer_multi.py  # Multi-book analyzer
-│   ├── text_processor.py           # Text processing
-│   └── sentiment_analyzer.py       # Sentiment analysis
-├── templates/
-│   └── index.html                  # Web interface
-└── static/
-    ├── css/style.css               # Styling
-    └── js/app.js                   # Frontend logic
-```
-
-## 📝 API Endpoint
-
-**POST** `/analyze`
+**Endpoint:** `POST /analyze`
 
 Request:
 ```json
 {
-  "text": "அகர முதல எழுத்தெல்லாம் ஆதி"
+  "text": "அகர முதல எழுத்தெல்லாம் ஆதி",
+  "book": "thirukkural"  // optional; defaults to thirukkural
 }
 ```
 
-Response:
+Response (success):
 ```json
 {
   "success": true,
-  "data": {
-    "source": "thirukkural",
-    "verse": "அகர முதல எழுத்தெல்லாம் ஆதி\nபகவன் முதற்றே உலகு",
-    "meaning": "அகரம் - முதல் எழுத்து...",
-    "verse_number": 1,
-    "confidence": 0.95,
-    "sentiment": {
-      "score": 0.8,
-      "label": "positive"
-    }
-  }
+  "book": "thirukkுறள்",
+  "verse_number": 1,
+  "verse": "அகர முதல...",
+  "meaning": "...",
+  "confidence": 92.4,
+  "similarity": 87.1,
+  "sentiment": "POSITIVE"
 }
 ```
 
-## 📊 Performance
+Response (non-corpus or low confidence) returns `error`, `reason`, and lightweight sentiment counts to guide the caller.
 
-- **Test Accuracy**: 100% on structural detection
-- **Response Time**: <100ms for most queries
-- **Database Size**: 1,480 verses, ~2.5MB JSON
-- **Memory Usage**: ~150MB (Flask + data)
+## 🧠 How It Works
 
-## 🛠️ Technology Stack
+1. **Input Validation** – Minimum Tamil characters, word count, and book hints ensure the query resembles expected literature.
+2. **Preprocessing** – `TamilTextProcessor` cleans and normalizes, then MurIL embeddings + RapidFuzz partial ratios compare against cached verse vectors.
+3. **Cross-Book Check** – If a verse aligns better with the opposite corpus (e.g., Thirukkுறள் text sent to திருவாசகம்), the request is rejected with a descriptive error.
+4. **Sentiment Heuristics** – Positive/negative Tamil lexicons score both the query and matched verse; for modern motivational text detected early, the app returns sentiment-only guidance.
+5. **Response Formatting** – Adds verse metadata (chapter, section, meaning), similarity, and match-quality flags for UI and API consumers.
 
-- **Backend**: Python 3.10, Flask
-- **Matching**: RapidFuzz (fuzzy string matching)
-- **Frontend**: HTML5, CSS3, Vanilla JavaScript
-- **Deployment**: Vercel (serverless)
+## 🗂️ Project Layout
 
-## 🎨 Custom AI Model (Future Enhancement)
+```
+tamil-sematic/
+├── app.py                  # Flask app + routing + heuristics
+├── models/
+│   ├── muril_analyzer.py   # Primary embedding + search class
+│   ├── muril_vector_analyzer.py
+│   ├── semantic_analyzer.py# Legacy fallback
+│   └── text_processor.py   # Tamil-aware preprocessing
+├── database/
+│   ├── thirukkural_db.json
+│   ├── thiruvasagam_db.json
+│   └── ... backups / caches ...
+├── scripts/                # Data cleanup & re-import helpers
+├── static/                 # CSS/JS assets
+├── templates/              # index, thirukkural, thiruvasagam
+├── requirements.txt
+├── start_app.bat
+└── start_server.bat
+```
 
-Training scripts are included but not yet integrated:
-- `finetune_muril.py` - MURIL fine-tuning for Tamil semantic search
-- `build_embeddings_fast.py` - Embeddings generation
-- See `TRAINING_GUIDE.md` for AI model training instructions
+## 🧪 Testing & Maintenance
 
-Current system uses rule-based matching (100% accurate for structural patterns).
+- `test_server.py` – Smoke tests for Flask routes.
+- `test_alignment.py`, `test_accuracy.py` – Validate embeddings vs. databases.
+- `rebuild_embeddings_accurate.py` – Re-run after modifying verse databases.
+- `verify_new_db.py` – Sanity-check new imports before going live.
 
-## 📈 Future Enhancements
+Recommended workflow after editing JSON data:
+1. Run `python rebuild_embeddings_accurate.py`
+2. Execute `python test_alignment.py`
+3. Launch the app and spot-check the new verses via UI/API.
 
-- [ ] Integrate fine-tuned MURIL model for semantic search
-- [ ] Add more Tamil literature (Sangam poetry, devotional texts)
-- [ ] Improve sentiment analysis with domain-specific models
-- [ ] Add verse comparison and similarity features
-- [ ] Mobile-responsive UI improvements
+## 🛣️ Roadmap
 
-## 📝 License
+- Integrate the cached Tamil sentiment dataset with a proper classifier (currently heuristics only)
+- Expand corpora (Saiva literature, Sangam poetry)
+- Ship a guided annotation tool for verse sentiment labels
+- Wrap MurIL inference into a FastAPI microservice for horizontal scaling
 
-MIT License - Feel free to use for educational/commercial purposes
+## 🙏 Credits
 
-## 👨‍💻 Author
+- திருவள்ளுவர் & மாணிக்கவாசகர் works sourced from public-domain editions
+- MuRIL (Google Research) for multilingual embeddings
+- RapidFuzz team for fast similarity search
 
-Built with ❤️ for Tamil literature preservation
-
-## 🙏 Acknowledgments
-
-- Thirukkural verses from public domain
-- Kamba Ramayanam selections
-- Tamil language processing community
-
----
-
-**Status**: ✅ Production Ready | **Version**: 5.0 | **Last Updated**: Nov 2025
+Built for preserving Tamil classical literature with practical, fully-offline tooling.
